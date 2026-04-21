@@ -9,6 +9,43 @@ const errorMsg = document.getElementById('error-msg');
 
 lucide.createIcons();
 
+const kaDays = ["კვირა", "ორშაბათი", "სამშაბათი", "ოთხშაბათი", "ხუთშაბათი", "პარასკევი", "შაბათი"];
+const kaMonths = ["იანვარი", "თებერვალი", "მარტი", "აპრილი", "მაისი", "ივნისი", "ივლისი", "აგვისტო", "სექტემბერი", "ოქტომბერი", "ნოემბერი", "დეკემბერი"];
+
+const kaWeatherDesc = {
+    "clear sky": "მოწმენდილი ცა", "few clouds": "მცირე ღრუბლიანობა", "scattered clouds": "გაფანტული ღრუბლები",
+    "broken clouds": "ღრუბლიანი", "overcast clouds": "მოღრუბლული", "light rain": "მსუბუქი წვიმა",
+    "moderate rain": "ზომიერი წვიმა", "heavy intensity rain": "ძლიერი წვიმა", "very heavy rain": "თავსხმა წვიმა",
+    "extreme rain": "ექსტრემალური წვიმა", "freezing rain": "გაყინული წვიმა", "light intensity shower rain": "მსუბუქი თავსხმა",
+    "shower rain": "თავსხმა წვიმა", "heavy intensity shower rain": "ძლიერი თავსხმა", "light snow": "მსუბუქი თოვლი",
+    "snow": "თოვლი", "heavy snow": "ძლიერი თოვლი", "sleet": "თოვლჭყაპი", "light shower sleet": "მსუბუქი თოვლჭყაპი",
+    "shower sleet": "თავსხმა თოვლჭყაპი", "light rain and snow": "მსუბუქი წვიმა და თოვლი", "rain and snow": "წვიმა და თოვლი",
+    "light shower snow": "მსუბუქი თოვლის ჭყაპი", "shower snow": "თოვლის ჭყაპი", "heavy shower snow": "ძლიერი თოვლის ჭყაპი",
+    "mist": "ნისლი", "smoke": "კვამლი", "haze": "ბურუსი", "sand/ dust whirls": "მტვრის მორევები", "fog": "ნისლი",
+    "sand": "ქვიშა", "dust": "მტვერი", "volcanic ash": "ვულკანური ფერფლი", "squalls": "შკვალი", "tornado": "ტორნადო",
+    "thunderstorm with light rain": "ჭექა-ქუხილი მსუბუქი წვიმით", "thunderstorm with rain": "ჭექა-ქუხილი წვიმით",
+    "thunderstorm with heavy rain": "ჭექა-ქუხილი ძლიერი წვიმით", "light thunderstorm": "მსუბუქი ჭექა-ქუხილი",
+    "thunderstorm": "ჭექა-ქუხილი", "heavy thunderstorm": "ძლიერი ჭექა-ქუხილი", "ragged thunderstorm": "არათანაბარი ჭექა-ქუხილი",
+    "thunderstorm with light drizzle": "ჭექა-ქუხილი მსუბუქი ჟინჟღლით", "thunderstorm with drizzle": "ჭექა-ქუხილი ჟინჟღლით",
+    "thunderstorm with heavy drizzle": "ჭექა-ქუხილი ძლიერი ჟინჟღლით", "light intensity drizzle": "მსუბუქი ჟინჟღლი",
+    "drizzle": "ჟინჟღლი", "heavy intensity drizzle": "ძლიერი ჟინჟღლი", "light intensity drizzle rain": "მსუბუქი ჟინჟღლიანი წვიმა",
+    "drizzle rain": "ჟინჟღლიანი წვიმა", "heavy intensity drizzle rain": "ძლიერი ჟინჟღლიანი წვიმა",
+    "shower rain and drizzle": "თავსხმა წვიმა და ჟინჟღლი", "heavy shower rain and drizzle": "ძლიერი თავსხმა და ჟინჟღლი",
+    "shower drizzle": "თავსხმა ჟინჟღლი"
+};
+
+function formatKaDate(dateObj) {
+    return `${kaDays[dateObj.getDay()]}, ${dateObj.getDate()} ${kaMonths[dateObj.getMonth()]}`;
+}
+
+function getKaDay(dateObj) {
+    return kaDays[dateObj.getDay()];
+}
+
+function translateDesc(desc) {
+    return kaWeatherDesc[desc.toLowerCase()] || desc;
+}
+
 const canvas = document.getElementById('weather-canvas');
 const ctx = canvas.getContext('2d');
 let particles = [];
@@ -133,26 +170,41 @@ function animate() {
 }
 animate();
 
-function standardizeCityName(inputStr) {
+
+function getSearchQueries(inputStr) {
+    let str = inputStr.trim().toLowerCase();
+    
+    const foreignCitiesKa = {
+        "ლონდონი": "london", "პარიზი": "paris", "რომი": "rome", "ვენა": "vienna", 
+        "ბერლინი": "berlin", "მადრიდი": "madrid", "ტოკიო": "tokyo", "პეკინი": "beijing",
+        "მოსკოვი": "moscow", "კიევი": "kyiv", "სტამბოლი": "istanbul", "ნიუ-იორკი": "new york",
+        "ნიუ იორკი": "new york", "ამსტერდამი": "amsterdam", "ათენი": "athens", 
+        "პრაღა": "prague", "ვარშავა": "warsaw", "ლისაბონი": "lisbon", "ვაშინგტონი": "washington"
+    };
+    if (foreignCitiesKa[str]) return [foreignCitiesKa[str]];
+
     const geoMap = {
         'ა':'a', 'ბ':'b', 'გ':'g', 'დ':'d', 'ე':'e', 'ვ':'v', 'ზ':'z', 'თ':'t', 
         'ი':'i', 'კ':'k', 'ლ':'l', 'მ':'m', 'ნ':'n', 'ო':'o', 'პ':'p', 'ჟ':'zh', 
         'რ':'r', 'ს':'s', 'ტ':'t', 'უ':'u', 'ფ':'p', 'ქ':'k', 'ღ':'gh', 'ყ':'k', 
-        'შ':'sh', 'ჩ':'ch', 'ც':'ts', 'ძ':'dz', 'წ':'ts', 'ჭ':'ch', 'ხ':'kh', 
-        'ჯ':'j', 'ჰ':'h'
+        'შ':'sh', 'ჩ':'ch', 'ც':'ts', 'ძ':'dz', 'წ':'ts', 'ჭ':'ch', 'ხ':'kh', 'ჯ':'j', 'ჰ':'h'
     };
     
-    const corrections = {
-        'qobuleti': 'kobuleti',
-        'qutaisi': 'kutaisi',
-        'tfilisi': 'tbilisi',
-        'sokhumi': 'sukhumi',
-        'qvemo qartli': 'kvemo kartli'
-    };
-
-    let str = inputStr.toLowerCase();
+    const corrections = { 'qobuleti': 'kobuleti', 'qutaisi': 'kutaisi', 'tfilisi': 'tbilisi', 'sokhumi': 'sukhumi' };
+    
     let transliterated = str.split('').map(c => geoMap[c] || c).join('');
-    return corrections[transliterated] || transliterated;
+    transliterated = corrections[transliterated] || transliterated;
+
+    let queries = [str, transliterated];
+    
+    if (transliterated.endsWith('i') && transliterated.length > 3) {
+        queries.push(transliterated.slice(0, -1));
+    }
+        return [...new Set(queries)]; 
+}
+
+function isGeorgianText(text) {
+    return /[\u10D0-\u10FA]/.test(text);
 }
 
 async function fetchWeatherData(rawCity) {
@@ -160,21 +212,51 @@ async function fetchWeatherData(rawCity) {
         errorMsg.style.opacity = '0';
         searchBtn.style.transform = 'scale(0.9)';
         
-        const city = standardizeCityName(rawCity);
+        const queries = getSearchQueries(rawCity);
+        let geoData = null;
+
+        for (const q of queries) {
+            const geoRes = await fetch(`https://api.openweathermap.org/geo/1.0/direct?q=${q}&limit=1&appid=${API_KEY}`);
+            const data = await geoRes.json();
+            if (data && data.length > 0) {
+                geoData = data[0];
+                break;
+            }
+        }
+
+        if (!geoData) {
+            const fallbackRes = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${rawCity}&appid=${API_KEY}`);
+            if (fallbackRes.ok) {
+                const fd = await fallbackRes.json();
+                geoData = { lat: fd.coord.lat, lon: fd.coord.lon, name: fd.name };
+            } else {
+                throw new Error("City not found");
+            }
+        }
+
+        const lat = geoData.lat;
+        const lon = geoData.lon;
         
+        let finalCityNameKa = geoData.name;
+        if (geoData.local_names && geoData.local_names.ka) {
+            finalCityNameKa = geoData.local_names.ka; // თუ API-მ იცის ქართული სახელი
+        } else if (isGeorgianText(rawCity)) {
+            finalCityNameKa = rawCity.charAt(0).toUpperCase() + rawCity.slice(1);
+        }
+
         const [currRes, foreRes] = await Promise.all([
-            fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&lang=ka&appid=${API_KEY}`),
-            fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&units=metric&lang=ka&appid=${API_KEY}`)
+            fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&lang=ka&appid=${API_KEY}`),
+            fetch(`https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&lang=ka&appid=${API_KEY}`)
         ]);
 
         searchBtn.style.transform = 'scale(1)';
 
-        if (!currRes.ok) throw new Error("City not found");
+        if (!currRes.ok) throw new Error("Weather data error");
 
         const current = await currRes.json();
         const forecast = await foreRes.json();
 
-        updateUIDashboard(current, forecast);
+        updateUIDashboard(current, forecast, finalCityNameKa);
         
     } catch (error) {
         errorMsg.style.opacity = '1';
@@ -200,8 +282,25 @@ function getMoonPhase(date) {
     return { name: "კლებადი ნამგალა", icon: "🌘" };
 }
 
-function updateUIDashboard(curr, fore) {
-    const todayStr = new Date().toLocaleDateString('en-CA'); 
+function getHourlyInterpolated(list) {
+    let hourly = [];
+    for (let i = 0; i < 8; i++) {
+        let start = list[i];
+        let end = list[i+1] || list[i];
+        
+        let tempStart = start.main.temp;
+        let tempEnd = end.main.temp;
+        let dtStart = start.dt;
+        
+        hourly.push({ dt: dtStart, temp: tempStart, icon: start.weather[0].icon });
+        hourly.push({ dt: dtStart + 3600, temp: tempStart + (tempEnd - tempStart) * 0.33, icon: start.weather[0].icon });
+        hourly.push({ dt: dtStart + 7200, temp: tempStart + (tempEnd - tempStart) * 0.66, icon: end.weather[0].icon });
+    }
+    return hourly.slice(0, 24);
+}
+
+function updateUIDashboard(curr, fore, cityNameKa) {
+    const todayStr = new Date().toISOString().split('T')[0]; 
     const todayForecasts = fore.list.filter(item => item.dt_txt.startsWith(todayStr));
     
     let trueMax = curr.main.temp;
@@ -212,9 +311,9 @@ function updateUIDashboard(curr, fore) {
         trueMin = Math.min(...todayForecasts.map(i => i.main.temp_min), curr.main.temp);
     }
 
-    document.getElementById('city-name').innerText = curr.name;
+    document.getElementById('city-name').innerText = cityNameKa;
     document.getElementById('temp').innerText = Math.round(curr.main.temp);
-    document.getElementById('desc').innerText = curr.weather[0].description;
+    document.getElementById('desc').innerText = translateDesc(curr.weather[0].description);
     document.getElementById('feels-like').innerText = Math.round(curr.main.feels_like) + "°";
     document.getElementById('temp-max').innerText = Math.round(trueMax) + "°";
     document.getElementById('temp-min').innerText = Math.round(trueMin) + "°";
@@ -224,9 +323,12 @@ function updateUIDashboard(curr, fore) {
     document.getElementById('visibility').innerText = (curr.visibility / 1000).toFixed(1);
     document.getElementById('pressure').innerText = curr.main.pressure;
     
-    const formatTime = (ts) => new Date(ts * 1000).toLocaleTimeString('ka-GE', { hour: '2-digit', minute: '2-digit' });
-    const dateOptions = { weekday: 'long', day: 'numeric', month: 'long' };
-    document.getElementById('current-date').innerText = new Date().toLocaleDateString('ka-GE', dateOptions);
+    const formatTime = (ts) => {
+        let d = new Date(ts * 1000);
+        return d.getHours() + ":" + String(d.getMinutes()).padStart(2, '0');
+    };
+    
+    document.getElementById('current-date').innerText = formatKaDate(new Date());
     document.getElementById('sunrise').innerText = formatTime(curr.sys.sunrise);
     document.getElementById('sunset').innerText = formatTime(curr.sys.sunset);
 
@@ -239,7 +341,10 @@ function updateUIDashboard(curr, fore) {
     document.getElementById('main-icon').src = `https://openweathermap.org/img/wn/${curr.weather[0].icon}@4x.png`;
     
     updateAppTheme(mainCondition, isNight, curr.wind.speed);
-    renderHourlyList(fore.list);
+    
+    const hourlyData = getHourlyInterpolated(fore.list);
+    renderHourlyList(hourlyData);
+    
     renderDailyList(fore.list);
 
     overlay.style.opacity = '0';
@@ -272,13 +377,14 @@ function updateAppTheme(condition, isNight, windSpeed) {
 function renderHourlyList(list) {
     const container = document.getElementById('hourly-list');
     container.innerHTML = "";
-    list.slice(0, 10).forEach(item => {
-        const time = new Date(item.dt * 1000).getHours() + ":00";
+    list.forEach(item => {
+        let dateObj = new Date(item.dt * 1000);
+        let time = String(dateObj.getHours()).padStart(2, '0') + ":00";
         container.innerHTML += `
             <div class="min-w-[100px] snap-center flex flex-col items-center bg-white/5 p-6 rounded-3xl border border-white/5 hover:bg-white/10 transition-colors">
                 <span class="text-xs text-white/60 mb-3">${time}</span>
-                <img src="https://openweathermap.org/img/wn/${item.weather[0].icon}.png" class="w-12 h-12 drop-shadow-md">
-                <span class="text-2xl font-bold mt-3">${Math.round(item.main.temp)}°</span>
+                <img src="https://openweathermap.org/img/wn/${item.icon}.png" class="w-12 h-12 drop-shadow-md">
+                <span class="text-2xl font-bold mt-3">${Math.round(item.temp)}°</span>
             </div>`;
     });
 }
@@ -289,19 +395,26 @@ function renderDailyList(list) {
     
     const localeDays = [];
     const dailyData = [];
-    const kaDayOptions = { weekday: 'long' };
     
     list.forEach(item => {
-        const dayStr = new Date(item.dt * 1000).toLocaleDateString('ka-GE', kaDayOptions);
+        const dateObj = new Date(item.dt * 1000);
+        const dateStr = dateObj.toLocaleDateString('en-CA');
+        const dayKa = getKaDay(dateObj);
         
-        if(!localeDays.includes(dayStr) && localeDays.length < 5) {
-            localeDays.push(dayStr);
-            const dayForecasts = list.filter(f => new Date(f.dt * 1000).toLocaleDateString('ka-GE', kaDayOptions) === dayStr);
+        if(!localeDays.includes(dateStr) && localeDays.length < 5) {
+            localeDays.push(dateStr);
+            const dayForecasts = list.filter(f => new Date(f.dt * 1000).toLocaleDateString('en-CA') === dateStr);
             const max = Math.max(...dayForecasts.map(f => f.main.temp_max));
             const min = Math.min(...dayForecasts.map(f => f.main.temp_min));
             const midDay = dayForecasts.find(f => f.dt_txt.includes("12:00:00")) || dayForecasts[0];
             
-            dailyData.push({ day: dayStr, max, min, icon: midDay.weather[0].icon, desc: midDay.weather[0].description });
+            dailyData.push({ 
+                day: dayKa, 
+                max: max, 
+                min: min, 
+                icon: midDay.weather[0].icon, 
+                desc: translateDesc(midDay.weather[0].description) 
+            });
         }
     });
     

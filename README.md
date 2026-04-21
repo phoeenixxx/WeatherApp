@@ -1,37 +1,38 @@
 # 🌤️ SkyCast Ultra Premium - Advanced Weather Web Application
 
-SkyCast is a premium, ultra-modern weather application that offers users a highly realistic and interactive experience. The project stands out with its sleek Glassmorphism design, live Canvas-based weather animations, and a fully responsive interface. The application integrates the OpenWeatherMap API to fetch and display accurate, real-time meteorological data.
+SkyCast is a premium, ultra-modern, and fully automated weather application. The project features a sleek Glassmorphism design, live Canvas-based animations, and a 100% Georgian localized interface. The app utilizes the OpenWeatherMap API alongside custom algorithms to deliver highly accurate meteorological data.
 
-![SkyCast Preview](https://via.placeholder.com/1200x600.png?text=SkyCast+Weather+App) ## ✨ Key Features
+![SkyCast Preview](https://via.placeholder.com/1200x600.png?text=SkyCast+Weather+App) 
 
-- **🌍 Smart Search Engine:** Seamlessly handles queries with a built-in transliteration algorithm, supporting both local and international city names (e.g., "თბილისი", "ქუთაისი", "qutaisi").
-- **🎨 Dynamic Backgrounds & Canvas Animations:** Background gradients and particle effects (rain, snow, stars, floating clouds, bokeh) adapt in real-time based on the current weather conditions and wind speed.
-- **📊 Comprehensive Metrics:** Displays current temperature, "Feels Like" temperature, wind speed, humidity percentage, visibility, and atmospheric pressure.
-- **🕒 Hourly & 5-Day Forecasts:** Accurate, scrolling timeline for the next 24 hours and a structured 5-day forecast complete with dynamic visual icons.
-- **🌞 Astronomical Data:** Calculates and displays exact sunrise and sunset times, alongside a custom algorithm that determines the current Moon phase (New Moon, Crescent, Full Moon, etc.).
-- **💎 Glassmorphism UI:** Features modern frosted-glass effects, ultra-smooth CSS transitions, and elegant typography paired with Lucide Icons.
+## ✨ Key Features
+
+- **🧠 Smart Search Engine:** Supports city searches using both Georgian and English alphabets. A built-in transliteration and Geocoding API algorithm ensures flawless location matching (e.g., "თბილისი", "qutaisi", "london").
+- **🇬🇪 Full Georgian Localization:** Dates, days of the week, and weather conditions (e.g., "მოწმენდილი ცა", "მსუბუქი წვიმა") are automatically translated using a combination of a custom dictionary and API language parameters.
+- **🎨 Dynamic Canvas Animations:** Backgrounds and visual effects (rain, snow, stars, floating clouds, bokeh) seamlessly adapt in real-time based on current weather conditions and wind speed.
+- **🕒 24-Hour Continuous Forecast:** A custom mathematical interpolation algorithm bridges the gaps in the API's 3-hour data, generating a smooth, hour-by-hour temperature timeline.
+- **📅 5-Day Forecast:** Displays accurate daily minimum and maximum temperatures for the upcoming 5 days.
+- **🌞 Astronomical Metrics:** Calculates exact sunrise/sunset times and features a precise moon phase algorithm (Full Moon, New Moon, Crescent, etc.).
+- **💎 Glassmorphism UI:** Delivers a modern frosted-glass aesthetic with smooth CSS transitions and elegant Lucide icons.
 
 ## 🛠️ Tech Stack
 
-This project is built using strictly "Vanilla" web technologies, ensuring optimal performance without the overhead of heavy JavaScript frameworks.
+This project is built entirely on "Vanilla" web technologies, avoiding the overhead of heavy JavaScript frameworks.
 
-- **HTML5:** Semantic architecture and structure.
-- **Tailwind CSS (via CDN):** Rapid, utility-first styling for a perfectly responsive and modern layout.
+- **HTML5:** Clean, semantic structure.
+- **Tailwind CSS (via CDN):** Rapid, utility-first styling for a fully responsive design.
 - **Vanilla JavaScript (ES6+):**
   - Asynchronous data fetching using the `fetch` API.
-  - Advanced HTML5 `<canvas>` rendering for complex, physics-based particle animations.
-  - Efficient DOM manipulation.
-- **Lucide Icons (via CDN):** Beautiful, consistent, open-source vector icons.
-- **External API:** [OpenWeatherMap](https://openweathermap.org/) (Current Weather Data & 5-Day / 3-Hour Forecast endpoints).
+  - Advanced HTML5 `<canvas>` rendering for physics-based particle animations.
+  - Data interpolation and efficient DOM manipulation.
+- **Lucide Icons (via CDN):** Beautiful, open-source vector icons.
+- **External API:** [OpenWeatherMap](https://openweathermap.org/) (Geocoding API, Current Weather Data, and 5-Day/3-Hour Forecast).
 
 ## 📁 File Structure
 
-The codebase strictly follows the "Single Responsibility" principle for high readability and easy maintenance:
-
 ```text
-skycast-weather-app/
+WeatherApp/
 │
-├── index.html          # Main application structure, layout, and UI components
-├── style.css           # Custom CSS for keyframe animations, scrollbar hiding, and gradients
-├── script.js           # Core application logic (API requests, UI updates, Canvas engine)
+├── index.html          # Main HTML structure and UI containers
+├── style.css           # Custom CSS for animations and specific gradients
+├── script.js           # Core logic (API handling, search algorithm, Canvas engine)
 └── README.md           # Project documentation
