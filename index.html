@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyCast</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-[#050810] text-white font-['Plus_Jakarta_Sans'] overflow-x-hidden antialiased selection:bg-blue-500/30">
+
+    <canvas id="weather-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+    <div id="app-background" class="fixed inset-0 -z-10 transition-all duration-1500 bg-[#050810]"></div>
+
+    <div id="search-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#050810]/95 backdrop-blur-3xl transition-all duration-1000">
+        <h1 class="text-7xl md:text-8xl font-bold tracking-tighter mb-10 text-transparent bg-clip-text bg-gradient-to-br from-blue-400 via-indigo-400 to-purple-400 animate-pulse-slow">
+            SkyCast
+        </h1>
+        <div class="relative w-[90%] max-w-xl group">
+            <input type="text" id="city-input" placeholder="ჩაწერეთ ქალაქი (მაგ: თბილისი)..." class="w-full bg-white/5 border border-white/10 rounded-[2rem] px-8 py-6 pl-16 text-xl outline-none focus:bg-white/10 focus:border-blue-500/50 focus:ring-4 ring-blue-500/10 transition-all shadow-[0_0_60px_rgba(0,0,0,0.5)]">
+            <i data-lucide="search" class="absolute left-6 top-6 w-7 h-7 text-white/40 group-focus-within:text-blue-400 transition-colors"></i>
+            <button id="search-btn" class="absolute right-4 top-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 p-4 rounded-2xl transition-transform active:scale-95 shadow-lg">
+                <i data-lucide="arrow-right" class="w-6 h-6"></i>
+            </button>
+        </div>
+        <p id="error-msg" class="mt-6 text-red-400 font-medium opacity-0 transition-opacity text-lg flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-5 h-5"></i> ქალაქი ვერ მოიძებნა
+        </p>
+    </div>
+
+    <main id="dashboard" class="relative z-10 w-full max-w-[1400px] mx-auto p-4 md:p-8 opacity-0 pointer-events-none transition-opacity duration-1000 h-screen flex flex-col overflow-y-auto scrollbar-hide">
+        
+        <header class="flex justify-between items-center mb-8 glass-card px-8 py-5 rounded-[2rem]">
+            <div class="flex items-center gap-5">
+                <button id="back-btn" class="p-3 bg-white/5 hover:bg-white/10 rounded-2xl border border-white/10 transition-all shadow-md">
+                    <i data-lucide="chevron-left" class="w-6 h-6"></i>
+                </button>
+                <div>
+                    <h2 id="city-name" class="text-4xl font-bold tracking-tight">--</h2>
+                    <p id="current-date" class="text-white/70 font-medium mt-1 text-lg">--</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-5">
+                <h3 id="desc" class="text-2xl font-medium capitalize text-white/90 hidden md:block">--</h3>
+                <div class="w-24 h-24 drop-shadow-[0_0_35px_rgba(255,255,255,0.4)] animate-float">
+                    <img id="main-icon" src="" alt="Weather" class="w-full h-full object-contain">
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 flex-1 pb-10">
+            
+            <div class="xl:col-span-8 flex flex-col gap-8">
+                
+                <div class="glass-card p-12 flex flex-col md:flex-row justify-between items-center relative overflow-hidden group">
+                    <div class="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-1000"></div>
+                    <div class="relative z-10 text-center md:text-left flex items-start">
+                        <span id="temp" class="text-[140px] md:text-[200px] font-bold tracking-tighter leading-none">--</span>
+                        <span class="text-6xl md:text-8xl font-medium mt-6 md:mt-12 text-blue-400 drop-shadow-lg">°</span>
+                    </div>
+                    <div class="relative z-10 mt-10 md:mt-0 flex flex-col gap-6 bg-[#050810]/40 p-10 rounded-[2.5rem] backdrop-blur-xl border border-white/10 shadow-2xl min-w-[280px]">
+                        <div class="flex items-center justify-between gap-6">
+                            <span class="text-white/60 text-lg">იგრძნობა</span>
+                            <span id="feels-like" class="text-3xl font-bold">--°</span>
+                        </div>
+                        <div class="w-full h-[1px] bg-white/10"></div>
+                        <div class="flex items-center justify-between gap-6">
+                            <span class="text-blue-400/80 text-lg">მინიმალური</span>
+                            <span id="temp-min" class="text-3xl font-bold text-white">--°</span>
+                        </div>
+                        <div class="w-full h-[1px] bg-white/10"></div>
+                        <div class="flex items-center justify-between gap-6">
+                            <span class="text-red-400/80 text-lg">მაქსიმალური</span>
+                            <span id="temp-max" class="text-3xl font-bold text-white">--°</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-10">
+                    <h4 class="text-sm font-semibold text-white/50 uppercase tracking-widest flex items-center gap-2 mb-10">
+                        <i data-lucide="clock-4" class="w-5 h-5"></i> 24 საათის პროგნოზი
+                    </h4>
+                    <div id="hourly-list" class="flex gap-4 overflow-x-auto pb-6 scrollbar-hide snap-x"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="glass-card p-10 flex flex-col justify-between items-start relative overflow-hidden hover:bg-white/5 transition-colors">
+                        <div class="flex justify-between items-center w-full mb-8">
+                            <p class="text-sm text-white/50 uppercase tracking-widest">მზე</p>
+                            <i data-lucide="sun" class="w-20 h-20 md:w-28 md:h-28 text-yellow-400 animate-spin-slow drop-shadow-[0_0_30px_rgba(250,204,21,0.6)]"></i>
+                        </div>
+                        <div class="grid grid-cols-2 gap-8 w-full">
+                            <div>
+                                <p class="text-white/60 text-lg">ამოსვლა</p>
+                                <p id="sunrise" class="text-4xl font-bold mt-2">--:--</p>
+                            </div>
+                            <div>
+                                <p class="text-white/60 text-lg">ჩასვლა</p>
+                                <p id="sunset" class="text-4xl font-bold mt-2">--:--</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card p-10 flex flex-col justify-between items-start relative overflow-hidden hover:bg-white/5 transition-colors">
+                        <div class="flex justify-between items-center w-full mb-8">
+                            <p class="text-sm text-white/50 uppercase tracking-widest">მთვარე</p>
+                            <span id="moon-icon" class="text-7xl md:text-[100px] animate-float drop-shadow-[0_0_40px_rgba(255,255,255,0.3)]">🌕</span>
+                        </div>
+                        <div>
+                            <p class="text-white/60 text-lg">ფაზა</p>
+                            <p id="moon-phase-name" class="text-3xl font-bold mt-2 text-indigo-200">--</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="xl:col-span-4 flex flex-col gap-8">
+                
+                <div class="glass-card p-10">
+                    <h4 class="text-sm font-semibold text-white/50 uppercase tracking-widest mb-10 flex items-center gap-2">
+                        <i data-lucide="calendar-range" class="w-5 h-5"></i> 5 დღის პროგნოზი
+                    </h4>
+                    <div id="daily-list" class="flex flex-col gap-5"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 flex-1">
+                    <div class="glass-metric group">
+                        <i data-lucide="wind" class="text-cyan-400 mb-4 w-10 h-10 group-hover:scale-110 transition-transform"></i>
+                        <span id="wind" class="text-3xl font-bold mb-1">--</span>
+                        <span class="text-xs text-white/50 uppercase tracking-wider">მ/წ ქარი</span>
+                    </div>
+                    <div class="glass-metric group">
+                        <i data-lucide="droplets" class="text-blue-400 mb-4 w-10 h-10 group-hover:scale-110 transition-transform"></i>
+                        <span id="humidity" class="text-3xl font-bold mb-1">--%</span>
+                        <span class="text-xs text-white/50 uppercase tracking-wider">ტენიანობა</span>
+                    </div>
+                    <div class="glass-metric group">
+                        <i data-lucide="eye" class="text-emerald-400 mb-4 w-10 h-10 group-hover:scale-110 transition-transform"></i>
+                        <span id="visibility" class="text-3xl font-bold mb-1">--</span>
+                        <span class="text-xs text-white/50 uppercase tracking-wider">კმ ხილვადობა</span>
+                    </div>
+                    <div class="glass-metric group">
+                        <i data-lucide="gauge" class="text-purple-400 mb-4 w-10 h-10 group-hover:scale-110 transition-transform"></i>
+                        <span id="pressure" class="text-3xl font-bold mb-1">--</span>
+                        <span class="text-xs text-white/50 uppercase tracking-wider">hPa წნევა</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
